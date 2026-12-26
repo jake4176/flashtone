@@ -914,3 +914,208 @@ if (ftSupabase) {
     if (user && ftAuthModal && (event === "SIGNED_IN" || !ftAuthModal.hidden)) ftAuthModal.hidden = true;
   });
 }
+
+
+/* ---------- CatalogPack 4-Asset E-commerce Kit ---------- */
+let ftMode = "relight";
+const wsEl = document.querySelector(".workspace");
+const catView = document.getElementById("catalog-view");
+
+function drawCoverImage(ctx, im, w, h, filterStr, tintColor) {
+  const ir = im.naturalWidth / im.naturalHeight;
+  const cr = w / h;
+  let sx = 0, sy = 0, sw = im.naturalWidth, sh = im.naturalHeight;
+  if (ir > cr) { sw = im.naturalHeight * cr; sx = (im.naturalWidth - sw) / 2; }
+  else { sh = im.naturalWidth / cr; sy = (im.naturalHeight - sh) / 2; }
+  ctx.save();
+  ctx.filter = filterStr || "none";
+  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+  ctx.restore();
+  if (tintColor) {
+    ctx.save();
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = tintColor;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+}
+
+async function renderCatalogPack() {
+  const src = aiResultUrl || baseDataUrl;
+  if (!src) return;
+  const im = await new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = rej;
+    i.src = src;
+  }).catch(() => null);
+  if (!im) return;
+
+  const prodName = (document.getElementById("cat-name")?.value || "").trim() || "Product Name";
+  const prodPrice = (document.getElementById("cat-price")?.value || "").trim() || "";
+  const prodBadge = (document.getElementById("cat-badge")?.value || "").trim() || "";
+
+  // 1. 1:1 Clean Studio Cut
+  const cvClean = document.getElementById("cv-clean");
+  if (cvClean) {
+    const g = cvClean.getContext("2d");
+    drawCoverImage(g, im, cvClean.width, cvClean.height, "brightness(1.18) contrast(1.16) saturate(1.08)");
+  }
+
+  // 2. 1:1 Warm Lifestyle
+  const cvWarm = document.getElementById("cv-warm");
+  if (cvWarm) {
+    const g = cvWarm.getContext("2d");
+    drawCoverImage(g, im, cvWarm.width, cvWarm.height, "brightness(1.06) contrast(1.12) saturate(1.18) sepia(0.22)", "rgba(255,178,92,0.28)");
+  }
+
+  // 3. 4:5 Promo Poster
+  const cvPoster = document.getElementById("cv-poster");
+  if (cvPoster) {
+    const W = cvPoster.width, H = cvPoster.height;
+    const g = cvPoster.getContext("2d");
+    drawCoverImage(g, im, W, H, "brightness(1.04) contrast(1.2) saturate(1.12)");
+    const grad = g.createLinearGradient(0, H * 0.45, 0, H);
+    grad.addColorStop(0, "rgba(0,0,0,0)");
+    grad.addColorStop(1, "rgba(8,9,12,0.88)");
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    if (prodBadge) {
+      g.font = "800 18px Pretendard, system-ui, sans-serif";
+      const bw = g.measureText(prodBadge).width + 32;
+      g.fillStyle = "#f5c451";
+      g.beginPath(); g.roundRect(28, 28, bw, 38, 999); g.fill();
+      g.fillStyle = "#09090b";
+      g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText(prodBadge, 44, 48);
+    }
+    g.textAlign = "left"; g.textBaseline = "alphabetic";
+    g.fillStyle = "#ffffff";
+    g.font = "800 36px Pretendard, system-ui, sans-serif";
+    g.fillText(prodName.slice(0, 18), 32, H - 78);
+    if (prodPrice) {
+      g.fillStyle = "#f5c451";
+      g.font = "900 34px Pretendard, system-ui, sans-serif";
+      g.fillText(prodPrice, 32, H - 34);
+    }
+  }
+
+  // 4. 9:16 Short Cover
+  const cvShort = document.getElementById("cv-short");
+  if (cvShort) {
+    const W = cvShort.width, H = cvShort.height;
+    const g = cvShort.getContext("2d");
+    drawCoverImage(g, im, W, H, "brightness(1.0) contrast(1.22) saturate(1.16)");
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "rgba(8,9,12,0.65)");
+    grad.addColorStop(0.38, "rgba(8,9,12,0.12)");
+    grad.addColorStop(0.7, "rgba(8,9,12,0.22)");
+    grad.addColorStop(1, "rgba(8,9,12,0.85)");
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    if (prodBadge) {
+      g.fillStyle = "#f5c451";
+      g.font = "800 18px Pretendard, system-ui, sans-serif";
+      g.textAlign = "center";
+      g.fillText(prodBadge, W / 2, 108);
+    }
+    g.fillStyle = "#ffffff";
+    g.font = "900 34px Pretendard, system-ui, sans-serif";
+    g.textAlign = "center";
+    g.fillText(prodName.slice(0, 14), W / 2, 158);
+    if (prodPrice) {
+      g.fillStyle = "#f5c451";
+      g.font = "800 28px Pretendard, system-ui, sans-serif";
+      g.fillText(prodPrice, W / 2, H - 96);
+    }
+    g.fillStyle = "rgba(255,255,255,0.72)";
+    g.font = "600 14px Pretendard, system-ui, sans-serif";
+    g.fillText("FlashTone Studio", W / 2, H - 46);
+  }
+}
+
+function downloadCanvasPng(canvasId, filename) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const a = document.createElement("a");
+  a.href = cv.toDataURL("image/png");
+  a.download = filename;
+  a.click();
+}
+
+function setFtMode(mode) {
+  ftMode = mode === "catalog" ? "catalog" : "relight";
+  document.querySelectorAll("[data-ft-mode]").forEach(b => b.classList.toggle("active", b.dataset.ftMode === ftMode));
+  if (wsEl) wsEl.hidden = ftMode === "catalog";
+  if (catView) catView.hidden = ftMode !== "catalog";
+  if (ftMode === "catalog") renderCatalogPack();
+}
+
+function ftRefreshCatalogLang() {
+  const en = lang === "en";
+  const m = en ? {
+    "mode-relight": "Relight",
+    "mode-catalog": "CatalogPack (4)",
+    "cat-title": "CatalogPack — 4 Seller Assets from 1 Photo",
+    "cat-desc": "Turn your photo into a 1:1 clean shot, 1:1 warm lifestyle cut, 4:5 promo poster, and 9:16 Short cover.",
+    "btn-cat-dl-all": "Download All 4 (PNG)",
+    "link-cat-bizkit": "BizKit All Margins ↗",
+    "link-cat-cliphook": "ClipHook Reels ↗",
+    "cat-lbl-name": "Product Name / Copy",
+    "cat-lbl-price": "Price",
+    "cat-lbl-badge": "Promo Badge",
+    "cat-c1": "1:1 Clean Cut",
+    "cat-c2": "1:1 Warm Lifestyle",
+    "cat-c3": "4:5 Promo Poster",
+    "cat-c4": "9:16 Short Cover",
+    "btn-dl-clean": "Save PNG",
+    "btn-dl-warm": "Save PNG",
+    "btn-dl-poster": "Save PNG",
+    "btn-dl-short": "Save PNG"
+  } : {
+    "mode-relight": "조명 보정",
+    "mode-catalog": "CatalogPack 4종",
+    "cat-title": "CatalogPack — 사진 1장으로 쇼핑몰 4종 세트",
+    "cat-desc": "현재 올린 사진(또는 샘플)으로 1:1 대표컷 · 웜 라이프스타일 · 4:5 할인 포스터 · 9:16 쇼츠 커버를 한 번에 생성합니다.",
+    "btn-cat-dl-all": "4종 전체 저장 (PNG)",
+    "link-cat-bizkit": "BizKit All 마진 계산 ↗",
+    "link-cat-cliphook": "ClipHook 릴스 제작 ↗",
+    "cat-lbl-name": "상품명 / 카피",
+    "cat-lbl-price": "가격",
+    "cat-lbl-badge": "할인·포인트 배지",
+    "cat-c1": "1:1 대표 클린컷",
+    "cat-c2": "1:1 웜 라이프스타일",
+    "cat-c3": "4:5 할인 포스터",
+    "cat-c4": "9:16 쇼츠 커버",
+    "btn-dl-clean": "저장 (PNG)",
+    "btn-dl-warm": "저장 (PNG)",
+    "btn-dl-poster": "저장 (PNG)",
+    "btn-dl-short": "저장 (PNG)"
+  };
+  for (const [id, text] of Object.entries(m)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+}
+
+document.querySelectorAll("[data-ft-mode]").forEach(btn => {
+  btn.addEventListener("click", () => setFtMode(btn.dataset.ftMode));
+});
+["cat-name", "cat-price", "cat-badge"].forEach(id => {
+  document.getElementById(id)?.addEventListener("input", () => {
+    if (ftMode === "catalog") renderCatalogPack();
+  });
+});
+document.querySelectorAll("[data-cat-dl]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.catDl;
+    const map = { clean: "cv-clean", warm: "cv-warm", poster: "cv-poster", short: "cv-short" };
+    downloadCanvasPng(map[key], `catalogpack-${key}.png`);
+    toast(lang === "en" ? "Saved PNG!" : "PNG를 저장했어요!");
+  });
+});
+document.getElementById("btn-cat-dl-all")?.addEventListener("click", () => {
+  [["cv-clean", "catalogpack-1x1-clean.png"], ["cv-warm", "catalogpack-1x1-warm.png"], ["cv-poster", "catalogpack-4x5-poster.png"], ["cv-short", "catalogpack-9x16-short.png"]]
+    .forEach(([id, fn], i) => setTimeout(() => downloadCanvasPng(id, fn), i * 250));
+  toast(lang === "en" ? "Downloading all 4 PNGs!" : "4종 PNG를 차례로 저장하고 있어요!");
+});
+document.querySelectorAll("[data-lang]").forEach(btn => btn.addEventListener("click", () => setTimeout(ftRefreshCatalogLang, 0)));
+ftRefreshCatalogLang();

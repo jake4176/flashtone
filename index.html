@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f5c451'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-size='36' font-weight='900' fill='%2309090b'%3EF%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 </head>
@@ -32,6 +32,10 @@
       <span class="sep" aria-hidden="true">/</span>
       <span class="sub" id="hdr-sub">AI 상품·조명 컷</span>
     </div>
+    <nav class="ft-mode-switch" role="tablist" aria-label="작업 모드">
+      <button type="button" class="ft-mode-btn active" data-ft-mode="relight" id="mode-relight">조명 보정</button>
+      <button type="button" class="ft-mode-btn" data-ft-mode="catalog" id="mode-catalog">CatalogPack 4종</button>
+    </nav>
     <div class="top-actions">
       <span class="lang-switch" role="group" aria-label="언어 전환" id="lang-switch-group">
         <button type="button" class="lang-btn active" data-lang="ko">KO</button>
@@ -182,6 +186,61 @@
     </aside>
   </main>
 
+  <!-- CatalogPack 4-Asset E-commerce Kit View -->
+  <section class="catalog-view" id="catalog-view" hidden>
+    <div class="catalog-inner">
+      <div class="catalog-head">
+        <div>
+          <h1 id="cat-title">CatalogPack — 사진 1장으로 쇼핑몰 4종 세트</h1>
+          <p id="cat-desc">현재 올린 사진(또는 샘플)으로 1:1 대표컷 · 웜 라이프스타일 · 4:5 할인 포스터 · 9:16 쇼츠 커버를 한 번에 생성합니다.</p>
+        </div>
+        <div class="catalog-actions">
+          <button type="button" class="solid-btn" id="btn-cat-dl-all">4종 전체 저장 (PNG)</button>
+          <a class="ghost-btn link-btn" href="https://jake4176.github.io/bizkit-all/" target="_blank" rel="noopener noreferrer" id="link-cat-bizkit">BizKit All 마진 계산 ↗</a>
+          <a class="ghost-btn link-btn" href="https://jake4176.github.io/cliphook/" target="_blank" rel="noopener noreferrer" id="link-cat-cliphook">ClipHook 릴스 제작 ↗</a>
+        </div>
+      </div>
+
+      <div class="catalog-controls">
+        <label class="field-lbl">
+          <span id="cat-lbl-name">상품명 / 카피</span>
+          <input type="text" id="cat-name" value="로스트 세라믹 머그" />
+        </label>
+        <label class="field-lbl">
+          <span id="cat-lbl-price">가격</span>
+          <input type="text" id="cat-price" value="18,900원" />
+        </label>
+        <label class="field-lbl">
+          <span id="cat-lbl-badge">할인·포인트 배지</span>
+          <input type="text" id="cat-badge" value="NEW · 20% OFF" />
+        </label>
+      </div>
+
+      <div class="catalog-grid">
+        <div class="cat-card">
+          <div class="cat-meta"><strong id="cat-c1">1:1 대표 클린컷</strong><span>1080×1080</span></div>
+          <canvas id="cv-clean" width="540" height="540"></canvas>
+          <button type="button" class="ghost-btn full" data-cat-dl="clean" id="btn-dl-clean">저장 (PNG)</button>
+        </div>
+        <div class="cat-card">
+          <div class="cat-meta"><strong id="cat-c2">1:1 웜 라이프스타일</strong><span>1080×1080</span></div>
+          <canvas id="cv-warm" width="540" height="540"></canvas>
+          <button type="button" class="ghost-btn full" data-cat-dl="warm" id="btn-dl-warm">저장 (PNG)</button>
+        </div>
+        <div class="cat-card">
+          <div class="cat-meta"><strong id="cat-c3">4:5 할인 포스터</strong><span>1080×1350</span></div>
+          <canvas id="cv-poster" width="540" height="675"></canvas>
+          <button type="button" class="ghost-btn full" data-cat-dl="poster" id="btn-dl-poster">저장 (PNG)</button>
+        </div>
+        <div class="cat-card">
+          <div class="cat-meta"><strong id="cat-c4">9:16 쇼츠 커버</strong><span>1080×1920</span></div>
+          <canvas id="cv-short" width="432" height="768"></canvas>
+          <button type="button" class="ghost-btn full" data-cat-dl="short" id="btn-dl-short">저장 (PNG)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- BYOK API Key Modal -->
   <div class="modal-backdrop" id="key-modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
@@ -267,6 +326,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
